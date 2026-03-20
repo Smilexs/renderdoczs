@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find E:ZSGameRenderDocZSrenderdoczs -name *.vcxproj -type f)",
+      "Bash(grep -l \"renderdoc\\\\|rdoc\" E:ZSGameRenderDocZSrenderdoczs/renderdoc/driver/*/renderdoc_*.vcxproj)",
+      "Bash(xargs grep:*)",
+      "Bash(grep -r \"renderdoc.version\\\\|rdocself.version\" E:/ZSGame/RenderDocZS/renderdoczs/renderdoc --include=*.vcxproj --include=*.props)",
+      "Bash(grep -r \"VK_LAYER_RENDERDOC\\\\|VK_LAYER_RDOCSELF\" E:/ZSGame/RenderDocZS/renderdoczs/renderdoc --include=*.vcxproj --include=*.cpp --include=*.h)",
+      "Bash(grep -r \"VK_LAYER\\\\|\\\\.version\" E:/ZSGame/RenderDocZS/renderdoczs/renderdoc/driver/vulkan --include=*.cpp --include=*.h)",
+      "Bash(grep -rn .version E:/ZSGame/RenderDocZS/renderdoczs/renderdoc --include=*.vcxproj --include=*.props)"
+    ]
+  }
+}

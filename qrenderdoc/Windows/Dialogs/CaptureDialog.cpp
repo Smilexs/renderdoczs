@@ -493,7 +493,7 @@ void CaptureDialog::vulkanLayerWarn_mouseClick()
 #if defined(Q_OS_LINUX) || defined(Q_OS_FREEBSD)
         QDir binDir = QFileInfo(qApp->applicationFilePath()).absoluteDir();
 
-        QString cmd = lit("renderdoccmd");
+        QString cmd = lit("renderzzscmd");
 
         if(binDir.exists(cmd))
         {
@@ -507,10 +507,10 @@ void CaptureDialog::vulkanLayerWarn_mouseClick()
           if(inPath.isEmpty())
           {
             RDDialog::critical(
-                this, tr("Can't locate renderdoccmd"),
-                tr("On linux we must run renderdoccmd as root to register the layer, because "
-                   "graphical applications like qrenderdoc may fail to launch.\n\n"
-                   "renderdoccmd could not be located either next to this qrenderdoc executable or "
+                this, tr("Can't locate renderzzscmd"),
+                tr("On linux we must run renderzzscmd as root to register the layer, because "
+                   "graphical applications like qrenderzzs may fail to launch.\n\n"
+                   "renderzzscmd could not be located either next to this qrenderzzs executable or "
                    "in PATH."));
             return;
           }
