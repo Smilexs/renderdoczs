@@ -186,6 +186,26 @@ Default - disabled
 )");
   bool hookIntoChildren;
 
+  DOCUMENT(R"(Enables the child process injection blacklist.
+
+Child processes whose executable path or command line matches any entry in the
+``RENDERDOC_CHILD_PROCESS_BLACKLIST`` environment variable (semicolon separated, matched
+case-insensitively as a substring) are not injected into. Only has an effect when
+:data:`hookIntoChildren` is also enabled.
+
+Useful for launchers that spawn large numbers of short-lived helper processes which cannot
+be injected into, e.g. Chromium/CEF based helpers.
+
+Default - disabled
+
+``True`` - Child processes matching the blacklist are skipped.
+
+``False`` - The blacklist is ignored and all child processes are hooked.
+
+:type: bool
+)");
+  bool enableBlacklist;
+
   DOCUMENT(R"(By default RenderDoc only includes resources in the final logfile necessary
 for that frame, this allows you to override that behaviour.
 

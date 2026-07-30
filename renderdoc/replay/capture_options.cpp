@@ -187,6 +187,7 @@ CaptureOptions::CaptureOptions()
   delayForDebugger = 0;
   verifyBufferAccess = false;
   hookIntoChildren = false;
+  enableBlacklist = false;
   refAllResources = false;
   captureAllCmdLists = false;
   debugOutputMute = true;

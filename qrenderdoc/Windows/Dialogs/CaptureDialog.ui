@@ -169,6 +169,28 @@
         </property>
        </widget>
       </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="blackListLabel">
+        <property name="toolTip">
+         <string>Semicolon-separated child process names to skip injecting into. Requires 'Capture Child Processes' and 'Enable Blacklist'.</string>
+        </property>
+        <property name="text">
+         <string>BlackList</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="2" colspan="2">
+       <widget class="QLineEdit" name="blackList">
+        <property name="toolTip">
+         <string>Semicolon-separated child process names to skip injecting into, e.g. steamwebhelper.exe;GameOverlayUI.exe
+
+Matched case-insensitively as a substring against each child process's path and command line. Requires 'Capture Child Processes' and 'Enable Blacklist'.</string>
+        </property>
+        <property name="placeholderText">
+         <string>steamwebhelper.exe;GameOverlayUI.exe;UnityCrashHandler64.exe</string>
+        </property>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>
@@ -496,6 +518,16 @@
         </property>
         <property name="text">
          <string>Capture Child Processes</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="EnableBlacklist">
+        <property name="toolTip">
+         <string>Skip injecting into child processes matching the BlackList above. Useful for launchers that spawn many short-lived helper processes, e.g. Steam's CEF helpers.</string>
+        </property>
+        <property name="text">
+         <string>Enable Blacklist</string>
         </property>
        </widget>
       </item>

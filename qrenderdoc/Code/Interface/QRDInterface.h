@@ -137,6 +137,15 @@ struct CaptureSettings
 :type: List[renderdoc.EnvironmentModification]
 )");
   rdcarray<EnvironmentModification> environment;
+  DOCUMENT(R"(Semicolon-separated list of child process names to skip injecting into.
+
+Matched case-insensitively as a substring against each child process's executable path and command
+line. Only takes effect when :data:`renderdoc.CaptureOptions.enableBlacklist` is ``True``. Passed to
+the target as the ``RENDERDOC_CHILD_PROCESS_BLACKLIST`` environment variable.
+
+:type: str
+)");
+  rdcstr childProcessBlacklist;
   DOCUMENT(R"(The number of queued frames to capture, or 0 if no frames are queued to be captured.
 
 :type: int

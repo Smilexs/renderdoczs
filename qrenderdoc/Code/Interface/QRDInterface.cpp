@@ -94,6 +94,8 @@ CaptureSettings::operator QVariant() const
     env.push_back(EnvModToVariant(environment[i]));
   ret[lit("environment")] = env;
 
+  ret[lit("childProcessBlacklist")] = childProcessBlacklist;
+
   QVariantMap opts;
   opts[lit("allowVSync")] = options.allowVSync;
   opts[lit("allowFullscreen")] = options.allowFullscreen;
@@ -103,6 +105,7 @@ CaptureSettings::operator QVariant() const
   opts[lit("delayForDebugger")] = options.delayForDebugger;
   opts[lit("verifyBufferAccess")] = options.verifyBufferAccess;
   opts[lit("hookIntoChildren")] = options.hookIntoChildren;
+  opts[lit("enableBlacklist")] = options.enableBlacklist;
   opts[lit("refAllResources")] = options.refAllResources;
   opts[lit("captureAllCmdLists")] = options.captureAllCmdLists;
   opts[lit("debugOutputMute")] = options.debugOutputMute;
@@ -133,6 +136,8 @@ CaptureSettings::CaptureSettings(const QVariant &v)
     environment.push_back(e);
   }
 
+  childProcessBlacklist = data[lit("childProcessBlacklist")].toString();
+
   QVariantMap opts = data[lit("options")].toMap();
 
   options.allowVSync = opts[lit("allowVSync")].toBool();
@@ -147,6 +152,7 @@ CaptureSettings::CaptureSettings(const QVariant &v)
   else
     options.verifyBufferAccess = opts[lit("verifyMapWrites")].toBool();
   options.hookIntoChildren = opts[lit("hookIntoChildren")].toBool();
+  options.enableBlacklist = opts[lit("enableBlacklist")].toBool();
   options.refAllResources = opts[lit("refAllResources")].toBool();
   options.captureAllCmdLists = opts[lit("captureAllCmdLists")].toBool();
   options.debugOutputMute = opts[lit("debugOutputMute")].toBool();

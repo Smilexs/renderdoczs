@@ -918,6 +918,9 @@ void CaptureDialog::SetSettings(CaptureSettings settings)
 
   SetEnvironmentModifications(settings.environment);
 
+  ui->blackList->setText(settings.childProcessBlacklist);
+  ui->EnableBlacklist->setChecked(settings.options.enableBlacklist);
+
   ui->AllowFullscreen->setChecked(settings.options.allowFullscreen);
   ui->AllowVSync->setChecked(settings.options.allowVSync);
   ui->HookIntoChildren->setChecked(settings.options.hookIntoChildren);
@@ -966,6 +969,9 @@ CaptureSettings CaptureDialog::Settings()
   ret.commandLine = GetCommandLine();
 
   ret.environment = m_EnvModifications;
+
+  ret.childProcessBlacklist = ui->blackList->text().trimmed();
+  ret.options.enableBlacklist = ui->EnableBlacklist->isChecked();
 
   ret.options.allowFullscreen = ui->AllowFullscreen->isChecked();
   ret.options.allowVSync = ui->AllowVSync->isChecked();
@@ -1168,6 +1174,22 @@ void CaptureDialog::SetEnvironmentModifications(const rdcarray<EnvironmentModifi
   ui->envVar->setText(envModText);
 }
 
+rdcarray<EnvironmentModification> CaptureDialog::EnvironmentWithBlacklist(
+    const CaptureSettings &settings)
+{
+  rdcarray<EnvironmentModification> env = settings.environment;
+
+  // The blacklist travels as an environment variable rather than in CaptureOptions, which is copied
+  // byte-for-byte into the target process and so cannot hold a string. Child processes inherit the
+  // environment, which is what makes this work for recursive injection.
+  if(settings.options.enableBlacklist && !settings.childProcessBlacklist.isEmpty())
+    env.push_back(EnvironmentModification(EnvMod::Set, EnvSep::NoSep,
+                                          "RENDERDOC_CHILD_PROCESS_BLACKLIST",
+                                          settings.childProcessBlacklist));
+
+  return env;
+}
+
 void CaptureDialog::TriggerCapture()
 {
   if(IsInjectMode())
@@ -1184,8 +1206,9 @@ void CaptureDialog::TriggerCapture()
       QString name = m_ProcessModel->data(m_ProcessModel->index(item.row(), 0)).toString();
       uint32_t PID = m_ProcessModel->data(m_ProcessModel->index(item.row(), 1)).toUInt();
 
+      CaptureSettings settings = Settings();
       m_InjectCallback(
-          PID, Settings().environment, name, Settings().options, [this](LiveCapture *live) {
+          PID, EnvironmentWithBlacklist(settings), name, settings.options, [this](LiveCapture *live) {
             if(ui->queueFrameCap->isChecked())
               live->QueueCapture((int)ui->queuedFrame->value(), (int)ui->numFrames->value());
           });
@@ -1257,7 +1280,8 @@ void CaptureDialog::TriggerCapture()
       }
     }
 
-    m_CaptureCallback(exe, workingDir, cmdLine, Settings().environment, Settings().options,
+    CaptureSettings settings = Settings();
+    m_CaptureCallback(exe, workingDir, cmdLine, EnvironmentWithBlacklist(settings), settings.options,
                       [this](LiveCapture *live) {
                         if(ui->queueFrameCap->isChecked())
                           live->QueueCapture((int)ui->queuedFrame->value(),

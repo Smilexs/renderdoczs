@@ -113,6 +113,9 @@ private slots:
 private:
   void SetExecutableFilename(const rdcstr &filename, bool remoteSelection);
 
+  // settings.environment plus RENDERDOC_CHILD_PROCESS_BLACKLIST when the blacklist is enabled
+  static rdcarray<EnvironmentModification> EnvironmentWithBlacklist(const CaptureSettings &settings);
+
   Ui::CaptureDialog *ui;
   ICaptureContext &m_Ctx;
   MainWindow *m_Main;

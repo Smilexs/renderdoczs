@@ -324,9 +324,55 @@ private:
     return ret;
   }
 
+  static bool MatchesChildProcessBlacklist(LPCWSTR lpApplicationName, LPCWSTR lpCommandLine)
+  {
+    if(!RenderDoc::Inst().GetCaptureOptions().enableBlacklist)
+      return false;
+
+    wchar_t blacklistBuffer[4096] = {};
+    const DWORD blacklistLength = GetEnvironmentVariableW(
+        L"RENDERDOC_CHILD_PROCESS_BLACKLIST", blacklistBuffer, ARRAY_COUNT(blacklistBuffer));
+
+    // Nothing configured, or a value we can't read: fall back to injecting as normal rather than
+    // silently blocking capture.
+    if(blacklistLength == 0)
+      return false;
+
+    if(blacklistLength >= ARRAY_COUNT(blacklistBuffer))
+    {
+      RDCWARN("[RenderZZS ChildBlacklist] value is too long; ignoring blacklist");
+      return false;
+    }
+
+    rdcstr candidate;
+    if(lpApplicationName)
+      candidate += strlower(StringFormat::Wide2UTF8(lpApplicationName));
+    candidate += " ";
+    if(lpCommandLine)
+      candidate += strlower(StringFormat::Wide2UTF8(lpCommandLine));
+
+    rdcarray<rdcstr> blockedNames;
+    split(strlower(StringFormat::Wide2UTF8(blacklistBuffer)), blockedNames, ';');
+
+    for(const rdcstr &blockedName : blockedNames)
+    {
+      if(!blockedName.empty() && candidate.contains(blockedName))
+      {
+        RDCLOG("[RenderZZS ChildBlacklist] target='%s' matched='%s' result=skip", candidate.c_str(),
+               blockedName.c_str());
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   static bool ShouldInject(LPCWSTR lpApplicationName, LPCWSTR lpCommandLine)
   {
     if(!RenderDoc::Inst().GetCaptureOptions().hookIntoChildren)
+      return false;
+
+    if(MatchesChildProcessBlacklist(lpApplicationName, lpCommandLine))
       return false;
 
     bool inject = true;
